@@ -3,8 +3,8 @@
 ## Slide 1: Cross-Site Scripting Demonstration
 
 - Member 2
-- Stored XSS comment feature
-- Vulnerable and secured PHP/MySQL versions
+- Three XSS demonstrations
+- Vulnerable and secured PHP/JavaScript versions
 
 ## Slide 2: XSS Introduction
 
@@ -26,14 +26,14 @@
 - Reflected: payload appears in an immediate response.
 - DOM-based: browser-side JavaScript creates unsafe DOM content.
 
-## Slide 5: Vulnerable Implementation
+## Slide 5: Stored XSS - Vulnerable Implementation
 
 - Prepared insert operation protects SQL insertion.
 - Comment body is echoed directly with `echo`.
 - The project intentionally omits output encoding only for the lab.
 - Demo payload: `<script>alert("XSS")</script>`
 
-## Slide 6: Live Demonstration
+## Slide 6: Stored XSS - Live Demonstration
 
 - Submit a normal comment.
 - Submit the harmless payload.
@@ -42,7 +42,21 @@
 - Switch to the secured page.
 - Submit the same payload and observe literal text.
 
-## Slide 7: Security Correction
+## Slide 7: Reflected XSS
+
+- Enter `<script>alert("REFLECTED-XSS")</script>` in search.
+- Vulnerable page echoes the `q` parameter in the response.
+- The browser can execute the reflected script.
+- Secured page uses `htmlspecialchars()` on the parameter and response.
+
+## Slide 8: DOM-based XSS
+
+- Place the payload in the URL fragment.
+- Vulnerable page assigns URL data to `innerHTML`.
+- Payload: `#<a href="#" onclick="alert('DOM-XSS')">Click me</a>`
+- Secured page assigns the data to `textContent`.
+
+## Slide 9: Security Correction
 
 ```php
 htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
@@ -52,25 +66,30 @@ htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
 - Applied to success and error text.
 - Database operations remain parameterized.
 - Output encoding does not replace validation or SQL parameterization.
+- `innerHTML` is replaced by `textContent` for plain URL text.
 
-## Slide 8: Before and After
+## Slide 10: Before and After
 
 | Vulnerable | Secured |
 |---|---|
 | Raw `<script>` markup | Encoded `&lt;script&gt;` text |
 | JavaScript alert | No JavaScript execution |
-| Stored XSS risk | Payload displayed safely |
+| Unsafe `innerHTML` sink | Safe `textContent` sink |
 
-## Slide 9: Testing Results
+## Slide 11: Testing Results
 
 - Normal comments: Pass
 - Vulnerable payload stored: Pass
 - Vulnerable alert observed: Pass
 - Secured payload stored safely: Pass
 - Secured text displayed; no dialog: Pass
+- Reflected vulnerable: alert observed
+- Reflected secured: text only; no alert
+- DOM vulnerable: "DOM-XSS" alert observed
+- DOM secured: text only; no alert
 - Both page operation checks: Pass
 
-## Slide 10: Recommendations and Conclusion
+## Slide 12: Recommendations and Conclusion
 
 - Context-aware output encoding
 - Validation and allowlists

@@ -24,12 +24,28 @@ $pageTitle = 'Web Security Demonstration';
                 <span>Parameterized login demonstration</span>
             </a>
             <a class="card" href="cross-site-scripting/vulnerable/comments.php">
-                <strong>XSS: Vulnerable</strong>
-                <span>Stored comment demonstration</span>
+                <strong>Stored XSS: Vulnerable</strong>
+                <span>Comment stored in MySQL</span>
             </a>
             <a class="card" href="cross-site-scripting/secured/comments.php">
-                <strong>XSS: Secured</strong>
-                <span>HTML-encoded comment demonstration</span>
+                <strong>Stored XSS: Secured</strong>
+                <span>HTML-encoded comments</span>
+            </a>
+            <a class="card" href="cross-site-scripting/vulnerable/search.php">
+                <strong>Reflected XSS: Vulnerable</strong>
+                <span>Unsafe search response</span>
+            </a>
+            <a class="card" href="cross-site-scripting/secured/search.php">
+                <strong>Reflected XSS: Secured</strong>
+                <span>HTML-encoded search result</span>
+            </a>
+            <a class="card" href="cross-site-scripting/vulnerable/dom.php">
+                <strong>DOM-based XSS: Vulnerable</strong>
+                <span>Unsafe innerHTML URL handling</span>
+            </a>
+            <a class="card" href="cross-site-scripting/secured/dom.php">
+                <strong>DOM-based XSS: Secured</strong>
+                <span>Safe textContent URL handling</span>
             </a>
         </nav>
     </main>

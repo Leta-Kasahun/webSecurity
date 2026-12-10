@@ -8,10 +8,10 @@ encoding. A browser interprets that data as executable application code. XSS
 can display misleading content, modify page content, expose information that
 the browser has access to, or perform actions as an affected user.
 
-This section demonstrates a harmless stored XSS case with a PHP comment
-feature backed by MySQL. The only test payload used is
-`<script>alert("XSS")</script>`, which creates an alert rather than collecting,
-modifying, or transmitting data.
+This section demonstrates three harmless XSS variants: stored XSS with a PHP
+comment feature backed by MySQL, reflected XSS in a PHP search response, and
+DOM-based XSS using URL fragment data in JavaScript. Test payloads produce only
+browser alerts and do not collect, modify, or transmit data.
 
 ## 2. Definition and XSS Types
 
@@ -26,8 +26,9 @@ untrusted values for the context in which they are used.
 - **DOM-based XSS:** Client-side JavaScript writes untrusted data into a
   sensitive DOM sink without correct encoding or validation.
 
-This project implements stored XSS because the comment is saved in MySQL and
-displayed to all subsequent visitors of the comment page.
+This project implements stored XSS through the comments table, reflected XSS
+through URL query data, and DOM-based XSS through client-side URL fragment
+data.
 
 ## 3. Project Implementation
 
@@ -57,6 +58,8 @@ is explicitly selected. Input filtering is not used as the primary defense.
 
 ## 4. Demonstration Methodology
 
+### Stored XSS
+
 1. Open the vulnerable comments page.
 2. Submit a normal comment.
 3. Submit `<script>alert("XSS")</script>` as the comment.
@@ -66,6 +69,22 @@ is explicitly selected. Input filtering is not used as the primary defense.
 7. Confirm that it is displayed literally and that no alert appears.
 8. Submit and view ordinary comments on both pages.
 
+### Reflected XSS
+
+1. Open the vulnerable search page.
+2. Submit `<script>alert("REFLECTED-XSS")</script>` as the `q` value.
+3. Confirm that the search response executes the payload.
+4. Open the secured search page and submit the same value.
+5. Confirm that it appears as text and produces no alert.
+
+### DOM-based XSS
+
+1. Open the vulnerable DOM page.
+2. Add `#<a href="#" onclick="alert('DOM-XSS')">Click me</a>` to the URL.
+3. Confirm that clicking the generated link executes the `onclick` handler.
+4. Open the secured DOM page with the same URL fragment.
+5. Confirm that `textContent` displays it literally and produces no alert.
+
 ## 5. Before-and-After Comparison
 
 | Vulnerable behavior | Secure behavior |
@@ -74,6 +93,8 @@ is explicitly selected. Input filtering is not used as the primary defense.
 | `<script>` is interpreted as executable markup | `<script>` is converted to `&lt;script&gt;` |
 | A harmless payload creates an alert | The same text is shown as text |
 | Risk of stored script execution for every viewer | Browser receives data characters, not executable markup |
+| Reflected URL value echoed as HTML | Reflected URL value encoded with `htmlspecialchars()` |
+| DOM URL fragment assigned to `innerHTML` | Same fragment assigned to `textContent` |
 
 ## 6. Testing Results
 
@@ -90,6 +111,10 @@ Tests were performed locally on 10 December 2026 using PHP 8.2.12, MariaDB
 | No JavaScript execution in corrected page | No dialog appears | Browser reload produced zero dialog events | Pass |
 | Ordinary comments still work | Plain text comment remains readable | Normal comments appeared on vulnerable and secured pages | Pass |
 | Error and unexpected behavior check | Pages respond and database operations complete | Both pages returned HTTP 200; submissions redirected with success state | Pass |
+| Reflected XSS vulnerable search | Payload executes in the search response | Browser navigation triggered an alert containing "REFLECTED-XSS" | Pass |
+| Reflected XSS secured search | Payload is displayed as text without execution | Reload displayed `<script>alert("REFLECTED-XSS")</script>` and produced zero dialogs | Pass |
+| DOM XSS vulnerable page | Link `onclick` handler creates an alert | Clicking the generated "Click me" link executed the "DOM-XSS" alert | Pass |
+| DOM XSS secured page | Fragment is shown literally without execution | Reload displayed the link markup literally, created zero link elements, and produced zero dialogs | Pass |
 
 The browser verification used dialog-event observation and page-text checks.
 No database, JavaScript, or screenshot evidence has been invented.
@@ -106,6 +131,10 @@ the presentation only after they have been successfully captured.
 - [ ] Submission form containing the same test payload.
 - [ ] Corrected page displaying `<script>alert("XSS")</script>` literally.
 - [ ] A normal comment displayed on each version.
+- [ ] Reflected vulnerable search response executing the harmless payload.
+- [ ] Reflected secured search response displaying the payload safely.
+- [ ] DOM vulnerable page with the harmless URL fragment triggering an alert.
+- [ ] DOM secured page showing the URL fragment literally without an alert.
 
 ## 8. Security Recommendations
 
